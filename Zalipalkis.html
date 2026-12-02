@@ -1,0 +1,2359 @@
+```html
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Генератор залипалок — Студия физики и лупов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0d0f14',
+            panel: '#161922',
+            panelHover: '#1d212d',
+            border: '#262b38',
+            accent: '#7c5cff',
+            accentHover: '#9075ff',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #0d0f14;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom sleek scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b3142;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7c5cff;
+    }
+    /* Custom Range Sliders matching the video aesthetic */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #262b38;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #9075ff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(124, 92, 255, 0.7);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #a892ff;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #9075ff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(124, 92, 255, 0.7);
+      cursor: pointer;
+    }
+    /* Color input styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #353c4f;
+      border-radius: 8px;
+    }
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .rec-dot {
+      animation: pulse-rec 1.1s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-accent selection:text-white">
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0d0f14]/90 backdrop-blur-md border-b border-border px-4 sm:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-accent to-fuchsia-600 flex items-center justify-center shadow-lg shadow-accent/25">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="42 14" />
+            <circle cx="12" cy="12" r="4" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">Генератор залипалок</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Физические симуляции 9:16 для Shorts, Reels и TikTok с экспортом видео</p>
+        </div>
+      </div>
+
+      <!-- Global Controls: Audio, Resolution, Record Video -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Sound Toggle -->
+        <button id="btn-sound" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-panel hover:bg-panelHover border border-border text-xs sm:text-sm font-medium text-slate-200 transition">
+          <span id="icon-sound-on" class="text-emerald-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+          </span>
+          <span id="icon-sound-off" class="hidden text-rose-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+            </svg>
+          </span>
+          <span id="label-sound">Звук: Вкл</span>
+        </button>
+
+        <!-- Auto-duration selector -->
+        <select id="select-duration" title="Длительность записи" class="px-3 py-2 rounded-xl bg-panel border border-border text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-accent cursor-pointer">
+          <option value="0">Запись: Ручная</option>
+          <option value="10">Авто: 10 сек</option>
+          <option value="15" selected>Авто: 15 сек</option>
+          <option value="30">Авто: 30 сек</option>
+          <option value="60">Авто: 60 сек</option>
+        </select>
+
+        <!-- Record / Save Video Button -->
+        <button id="btn-record" type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent hover:bg-accentHover text-white text-xs sm:text-sm font-semibold shadow-lg shadow-accent/30 transition active:scale-95">
+          <span id="rec-indicator" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          <span id="btn-record-text">Записать видео</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 flex flex-col gap-5">
+
+    <!-- Top Preset Cards Carousel / Grid -->
+    <section aria-label="Выбор пресета">
+      <div id="preset-cards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pb-8">
+
+      <!-- Left Column: Customization Panel -->
+      <div class="lg:col-span-7 xl:col-span-8 bg-panel border border-border rounded-2xl p-4 sm:p-5 shadow-xl">
+        <!-- Preset Header & Quick Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="active-preset-title" class="text-base sm:text-lg font-bold text-white">Побег из колец</h2>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30">60 FPS</span>
+            </div>
+            <p id="active-preset-desc" class="text-xs sm:text-sm text-slate-400 mt-0.5">Шарик пробивает кольца по одному, кольцо осыпается.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-random" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222736] hover:bg-[#2c3347] border border-border text-xs font-semibold text-amber-300 transition active:scale-95">
+              <span>🎲</span>
+              <span>Рандом</span>
+            </button>
+            <button id="btn-default" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222736] hover:bg-[#2c3347] border border-border text-xs font-semibold text-slate-200 transition active:scale-95">
+              <span>↺</span>
+              <span>По умолчанию</span>
+            </button>
+            <button id="btn-restart" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222736] hover:bg-[#2c3347] border border-border text-xs font-semibold text-emerald-300 transition active:scale-95">
+              <span>▶</span>
+              <span>Заново</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Controls Grid -->
+        <div id="controls-container" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 max-h-[640px] overflow-y-auto pr-1">
+          <!-- Controls injected here -->
+        </div>
+      </div>
+
+      <!-- Right Column: Live 9:16 Vertical Preview -->
+      <div class="lg:col-span-5 xl:col-span-4 bg-panel border border-border rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold text-slate-300">Предпросмотр 9:16 (1080×1920)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none">
+              <input id="toggle-safezone" type="checkbox" checked class="accent-accent rounded cursor-pointer" />
+              <span>Сетка Reels</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 9:16 Canvas Wrapper -->
+        <div class="relative w-full max-w-[340px] aspect-[9/16] bg-[#07080b] rounded-2xl overflow-hidden border border-border shadow-2xl">
+          <canvas id="main-canvas" width="720" height="1280" class="w-full h-full block"></canvas>
+
+          <!-- Dashed Safe-Zone Overlay (Not drawn on canvas so exported video is clean!) -->
+          <div id="safezone-overlay" class="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
+            <!-- Top safe bar -->
+            <div class="w-full border-b border-dashed border-white/25 pb-2 flex justify-between items-center text-[10px] text-white/40 font-mono">
+              <span>SHORTS / REELS SAFE ZONE</span>
+              <span>9:16</span>
+            </div>
+            <!-- Center dashed box -->
+            <div class="my-auto mx-1 h-[74%] border border-dashed border-white/30 rounded-xl relative">
+              <div class="absolute right-2 bottom-4 flex flex-col gap-2.5 items-center opacity-35">
+                <div class="w-5 h-5 rounded-full border border-white"></div>
+                <div class="w-5 h-5 rounded-full border border-white"></div>
+                <div class="w-5 h-5 rounded-full border border-white"></div>
+              </div>
+            </div>
+            <!-- Bottom safe bar -->
+            <div class="w-full border-t border-dashed border-white/25 pt-2 text-[10px] text-white/40 font-mono truncate">
+              Нижняя панель интерфейса
+            </div>
+          </div>
+
+          <!-- Recording Badge Overlay -->
+          <div id="recording-badge" class="hidden pointer-events-none absolute top-3 left-3 bg-rose-600/90 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-2 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-white rec-dot"></span>
+            <span id="recording-timer">REC 00:00</span>
+          </div>
+        </div>
+
+        <p class="mt-3 text-[11px] leading-relaxed text-slate-400 text-center max-w-[340px]">
+          Живой предпросмотр. Пунктир — область, которая обычно попадает в ролик под вебкой (в итоговое видео пунктир не записывается).
+        </p>
+
+        <!-- Bottom Quick Export Bar -->
+        <div class="mt-3 w-full max-w-[340px] flex gap-2">
+          <button id="btn-record-bottom" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-accent to-indigo-600 hover:from-accentHover hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-accent/20 transition flex items-center justify-center gap-2">
+            <span>🎬</span>
+            <span id="btn-record-bottom-text">Сохранить видео (MP4 / WebM)</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. SOUND ENGINE (Web Audio API Marimba / Pop / Laser Synthesizer + Stream)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.destNode = null;
+        this.enabled = true;
+        this.lastPlayTime = 0;
+        this.pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.destNode = this.ctx.createMediaStreamDestination();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      getAudioStream() {
+        this.init();
+        return this.destNode ? this.destNode.stream : null;
+      }
+
+      playBounce(step = 0, type = 'marimba') {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        // Rate limit to avoid audio distortion when 100 balls bounce simultaneously
+        if (now - this.lastPlayTime < 0.028) return;
+        this.lastPlayTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        const noteFreq = this.pentatonic[Math.abs(Math.floor(step)) % this.pentatonic.length] * (1 + Math.floor(step / 11) * 0.25);
+        const clampedFreq = Math.min(Math.max(noteFreq, 140), 2200);
+
+        if (type === 'pop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(clampedFreq * 0.8, now);
+          osc.frequency.exponentialRampToValueAtTime(clampedFreq * 1.6, now + 0.06);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        } else if (type === 'laser') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(clampedFreq * 1.5, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        } else if (type === 'shatter') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(clampedFreq * 1.2, now);
+          osc.frequency.exponentialRampToValueAtTime(clampedFreq * 0.5, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        } else {
+          // Pleasant marimba / bell tone
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(clampedFreq, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        if (this.destNode) {
+          gain.connect(this.destNode);
+        }
+
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 2. PRESET DEFINITIONS & SCHEMA (All 8 Presets from the Video)
+     * ============================================================================
+     */
+    const PRESETS = [
+      {
+        id: 'ring_escape',
+        title: 'Побег из колец',
+        shortDesc: 'Шарик пробивает кольца по одному, кольцо осыпается.',
+        fullDesc: 'Шарик пробивает кольца по одному, кольцо осыпается.',
+        defaults: {
+          ringCount: 28,
+          outerRadius: 315,
+          gapAngle: 52,
+          spiralShift: 0.22,
+          innerColor: '#facc15',
+          outerColor: '#ea580c',
+          ballSize: 11,
+          gravity: 1200,
+          trailMode: 'short',
+          shatterMode: 'particles',
+          centerTarget: true,
+          rotSpeed: 1.4
+        },
+        controls: [
+          { key: 'ringCount', label: 'Колец', type: 'range', min: 5, max: 55, step: 1 },
+          { key: 'outerRadius', label: 'Внешний радиус', type: 'range', min: 160, max: 340, step: 5 },
+          { key: 'gapAngle', label: 'Размер прохода (°)', type: 'range', min: 20, max: 120, step: 1 },
+          { key: 'spiralShift', label: 'Сдвиг проходов (спираль)', type: 'range', min: 0, max: 1.2, step: 0.02 },
+          { key: 'innerColor', label: 'Цвет внутри', type: 'color' },
+          { key: 'outerColor', label: 'Цвет снаружи', type: 'color' },
+          { key: 'ballSize', label: 'Размер шарика', type: 'range', min: 6, max: 24, step: 1 },
+          { key: 'gravity', label: 'Гравитация', type: 'range', min: 200, max: 2400, step: 50 },
+          { key: 'rotSpeed', label: 'Скорость вращения', type: 'range', min: 0.2, max: 4.0, step: 0.1 },
+          { key: 'trailMode', label: 'След шарика', type: 'select', options: [
+            { value: 'none', label: 'Нет' },
+            { value: 'short', label: 'Короткий' },
+            { value: 'long', label: 'Длинный неоновый' }
+          ]},
+          { key: 'shatterMode', label: 'Разрушение кольца', type: 'select', options: [
+            { value: 'particles', label: 'Осыпается точками' },
+            { value: 'flash', label: 'Вспышка и исчезновение' }
+          ]},
+          { key: 'centerTarget', label: 'Шарик-мишень в центре', type: 'toggle' }
+        ]
+      },
+      {
+        id: 'multiplier_traps',
+        title: 'Ловушки-размножители',
+        shortDesc: 'Две ловушки на общей оси крутятся навстречу; шарик размножается.',
+        fullDesc: 'Две ловушки на общей оси крутятся навстречу; зажатый между ними шарик размножается.',
+        defaults: {
+          initialBalls: 2,
+          rotSpeed: 1.4,
+          gravity: 1300,
+          gapAngle: 85,
+          trapRadius: 155,
+          ballSize: 8,
+          multiplyFactor: 2,
+          maxBalls: 220,
+          trapColor: '#fde047'
+        },
+        controls: [
+          { key: 'initialBalls', label: 'Начальных шариков', type: 'range', min: 1, max: 8, step: 1 },
+          { key: 'rotSpeed', label: 'Скорость вращения', type: 'range', min: 0.2, max: 4.0, step: 0.1 },
+          { key: 'gravity', label: 'Гравитация', type: 'range', min: 200, max: 2400, step: 50 },
+          { key: 'gapAngle', label: 'Размер проёма (°)', type: 'range', min: 35, max: 140, step: 1 },
+          { key: 'trapRadius', label: 'Радиус ловушек', type: 'range', min: 90, max: 220, step: 5 },
+          { key: 'ballSize', label: 'Размер шариков', type: 'range', min: 5, max: 16, step: 1 },
+          { key: 'multiplyFactor', label: 'Множитель деления', type: 'range', min: 2, max: 4, step: 1 },
+          { key: 'maxBalls', label: 'Макс. шариков', type: 'range', min: 40, max: 400, step: 10 },
+          { key: 'trapColor', label: 'Цвет ловушек', type: 'color' }
+        ]
+      },
+      {
+        id: 'spiked_shaft',
+        title: 'Шахта с шипами',
+        shortDesc: 'Фигуры падают между шипами; вылет через выход — две новые сверху.',
+        fullDesc: 'Фигуры падают между шипами; вылет через выход — две новые сверху.',
+        defaults: {
+          shaftWidth: 260,
+          spikeCount: 7,
+          spikeDepth: 48,
+          shapeType: 'triangle',
+          shapeSize: 16,
+          gravity: 680,
+          spawnMultiplier: 2,
+          wallColor: '#e2e86b',
+          shapeColor: '#facc15'
+        },
+        controls: [
+          { key: 'shaftWidth', label: 'Ширина шахты', type: 'range', min: 160, max: 360, step: 10 },
+          { key: 'spikeCount', label: 'Количество шипов', type: 'range', min: 3, max: 12, step: 1 },
+          { key: 'spikeDepth', label: 'Длина шипов', type: 'range', min: 15, max: 85, step: 2 },
+          { key: 'shapeType', label: 'Форма фигур', type: 'select', options: [
+            { value: 'triangle', label: 'Треугольники' },
+            { value: 'square', label: 'Квадраты' },
+            { value: 'circle', label: 'Круги' },
+            { value: 'star', label: 'Звёздочки' }
+          ]},
+          { key: 'shapeSize', label: 'Размер фигур', type: 'range', min: 10, max: 28, step: 1 },
+          { key: 'gravity', label: 'Скорость падения', type: 'range', min: 150, max: 1400, step: 25 },
+          { key: 'spawnMultiplier', label: 'Новых фигур при выходе', type: 'range', min: 1, max: 4, step: 1 },
+          { key: 'wallColor', label: 'Цвет стен шахты', type: 'color' },
+          { key: 'shapeColor', label: 'Цвет фигур', type: 'color' }
+        ]
+      },
+      {
+        id: 'ring_multipliers',
+        title: 'Множители в кольцах',
+        shortDesc: 'Спираль-труба: шарики катятся по трубе, выход сбивает его и ждёт новый.',
+        fullDesc: 'Спираль-труба: шарики катятся по трубе, выход сбивает его и ждёт новый.',
+        defaults: {
+          ringCount: 4,
+          multiplierStep: 1,
+          tubeWidth: 24,
+          outerRadius: 270,
+          speed: 750,
+          damping: 0.08,
+          ballCount: 40,
+          colorTheme: 'sunset'
+        },
+        controls: [
+          { key: 'ringCount', label: 'Колец / витков', type: 'range', min: 2, max: 7, step: 1 },
+          { key: 'multiplierStep', label: 'Шаг множителя', type: 'range', min: 1, max: 5, step: 1 },
+          { key: 'tubeWidth', label: 'Ширина трубы', type: 'range', min: 14, max: 40, step: 1 },
+          { key: 'outerRadius', label: 'Радиус', type: 'range', min: 170, max: 330, step: 5 },
+          { key: 'speed', label: 'Скорость шаров', type: 'range', min: 250, max: 1400, step: 25 },
+          { key: 'damping', label: 'Трение (затухание)', type: 'range', min: 0.0, max: 0.35, step: 0.01 },
+          { key: 'ballCount', label: 'Шариков в начале', type: 'range', min: 10, max: 80, step: 2 },
+          { key: 'colorTheme', label: 'Цветовая схема', type: 'select', options: [
+            { value: 'sunset', label: 'Золото и мята' },
+            { value: 'neon', label: 'Кибер-неон' },
+            { value: 'rainbow', label: 'Радуга' }
+          ]}
+        ]
+      },
+      {
+        id: 'ball_breaker',
+        title: 'Разбивалка шариков',
+        shortDesc: 'Шар-разрушитель расчищает плотную цветную мозаику внутри круга.',
+        fullDesc: 'Шар-разрушитель носится внутри круга и расчищает плотную мозаику из шариков.',
+        defaults: {
+          dotSize: 12,
+          breakerSize: 28,
+          breakerSpeed: 1100,
+          pattern: 'concentric',
+          stripeWidth: 3,
+          palette: 'rainbow',
+          arenaRadius: 285
+        },
+        controls: [
+          { key: 'dotSize', label: 'Размер мелких шариков', type: 'range', min: 8, max: 20, step: 1 },
+          { key: 'breakerSize', label: 'Размер шара-разрушителя', type: 'range', min: 18, max: 52, step: 1 },
+          { key: 'breakerSpeed', label: 'Скорость разрушителя', type: 'range', min: 400, max: 1900, step: 50 },
+          { key: 'pattern', label: 'Узор раскраски', type: 'select', options: [
+            { value: 'concentric', label: 'Концентрические круги' },
+            { value: 'spiral', label: 'Спираль' },
+            { value: 'stripes', label: 'Горизонтальные полосы' }
+          ]},
+          { key: 'stripeWidth', label: 'Ширина цветовой полосы', type: 'range', min: 1, max: 8, step: 1 },
+          { key: 'palette', label: 'Цветовой стиль', type: 'select', options: [
+            { value: 'rainbow', label: 'Радуга' },
+            { value: 'sunset', label: 'Закат (красно-жёлтый)' },
+            { value: 'ocean', label: 'Океан и неон' },
+            { value: 'toxic', label: 'Кислотный микс' }
+          ]},
+          { key: 'arenaRadius', label: 'Радиус арены', type: 'range', min: 200, max: 325, step: 5 }
+        ]
+      },
+      {
+        id: 'laser_battles',
+        title: 'Лазерные битвы',
+        shortDesc: 'Шарики-дуэлянты с лазерными лучами отскакивают в арене и рисуют веера.',
+        fullDesc: 'Шарики-дуэлянты с лазерными лучами отскакивают в арене, оставляя неоновые веера и следы.',
+        defaults: {
+          fighterCount: 3,
+          speed: 520,
+          beamWidth: 3,
+          trailFade: 0.08,
+          fighterSize: 16,
+          fireMode: 'fan',
+          palette: 'cyber'
+        },
+        controls: [
+          { key: 'fighterCount', label: 'Количество бойцов', type: 'range', min: 2, max: 6, step: 1 },
+          { key: 'speed', label: 'Скорость движения', type: 'range', min: 150, max: 1100, step: 25 },
+          { key: 'beamWidth', label: 'Ширина лучей', type: 'range', min: 1, max: 10, step: 1 },
+          { key: 'trailFade', label: 'Шлейф веера (затухание)', type: 'range', min: 0.02, max: 0.25, step: 0.01 },
+          { key: 'fighterSize', label: 'Размер бойцов', type: 'range', min: 10, max: 26, step: 1 },
+          { key: 'fireMode', label: 'Режим стрельбы', type: 'select', options: [
+            { value: 'fan', label: 'Непрерывный веер' },
+            { value: 'cross', label: 'Перекрёстный огонь' },
+            { value: 'spin', label: 'Вращающийся луч' }
+          ]},
+          { key: 'palette', label: 'Палитра', type: 'select', options: [
+            { value: 'cyber', label: 'Неон Кибер' },
+            { value: 'fireice', label: 'Огонь и Лёд' },
+            { value: 'toxic', label: 'Кислотный' }
+          ]}
+        ]
+      },
+      {
+        id: 'comet_rings',
+        title: 'Комета в кольцах',
+        shortDesc: 'Комета пробивает кольца; мишень в центре бьётся за 3 удара.',
+        fullDesc: 'Комета пробивает кольца; мишень в центре бьётся за 3 удара, ядро зажигает комету.',
+        defaults: {
+          ringCount: 18,
+          rotSpeed: 1.8,
+          cometSpeed: 880,
+          tailLength: 35,
+          coreHits: 3,
+          ringColor: '#93c5fd',
+          cometTheme: 'fire'
+        },
+        controls: [
+          { key: 'ringCount', label: 'Количество колец', type: 'range', min: 6, max: 30, step: 1 },
+          { key: 'rotSpeed', label: 'Скорость вращения колец', type: 'range', min: 0.4, max: 4.5, step: 0.1 },
+          { key: 'cometSpeed', label: 'Скорость кометы', type: 'range', min: 350, max: 1500, step: 25 },
+          { key: 'tailLength', label: 'Длина хвоста кометы', type: 'range', min: 10, max: 70, step: 2 },
+          { key: 'coreHits', label: 'Ударов по ядру', type: 'range', min: 1, max: 8, step: 1 },
+          { key: 'ringColor', label: 'Цвет колец', type: 'color' },
+          { key: 'cometTheme', label: 'Цвет кометы', type: 'select', options: [
+            { value: 'fire', label: 'Огненная' },
+            { value: 'plasma', label: 'Плазменная' },
+            { value: 'emerald', label: 'Изумрудная' }
+          ]}
+        ]
+      },
+      {
+        id: 'classic_ball_rings',
+        title: 'Шарик в кольцах (наш)',
+        shortDesc: 'Шарик с гравитацией бьётся о вращающиеся кольца и вылетает через просветы.',
+        fullDesc: 'Шарик-персонаж с гравитацией бьётся о вращающиеся кольца и вылетает через просветы — как в первых роликах.',
+        defaults: {
+          ringCount: 10,
+          outerRadius: 300,
+          gapAngle: 55,
+          rotSpeed: 1.6,
+          bounciness: 1.005,
+          gravity: 1100,
+          ballSize: 13,
+          colorScheme: 'neon_green'
+        },
+        controls: [
+          { key: 'ringCount', label: 'Количество колец', type: 'range', min: 4, max: 20, step: 1 },
+          { key: 'outerRadius', label: 'Внешний радиус', type: 'range', min: 180, max: 335, step: 5 },
+          { key: 'gapAngle', label: 'Размер просвета (°)', type: 'range', min: 30, max: 110, step: 1 },
+          { key: 'rotSpeed', label: 'Скорость вращения', type: 'range', min: 0.3, max: 4.0, step: 0.1 },
+          { key: 'bounciness', label: 'Упругость отскока', type: 'range', min: 0.96, max: 1.04, step: 0.005 },
+          { key: 'gravity', label: 'Гравитация', type: 'range', min: 200, max: 2200, step: 50 },
+          { key: 'ballSize', label: 'Размер шарика', type: 'range', min: 8, max: 24, step: 1 },
+          { key: 'colorScheme', label: 'Цветовая гамма', type: 'select', options: [
+            { value: 'neon_green', label: 'Изумруд и лайм' },
+            { value: 'rainbow', label: 'Радужный градиент' },
+            { value: 'cyber_purple', label: 'Неон фиолет' },
+            { value: 'gold', label: 'Золото и пламя' }
+          ]}
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. COLOR UTILITIES & GEOMETRY HELPERS
+     * ============================================================================
+     */
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function lerpColor(hex1, hex2, t) {
+      const c1 = hexToRgb(hex1);
+      const c2 = hexToRgb(hex2);
+      const r = Math.round(c1.r + (c2.r - c1.r) * t);
+      const g = Math.round(c1.g + (c2.g - c1.g) * t);
+      const b = Math.round(c1.b + (c2.b - c1.b) * t);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function normalizeAngle(a) {
+      const twoPi = Math.PI * 2;
+      return ((a % twoPi) + twoPi) % twoPi;
+    }
+
+    function isAngleInGap(angle, gapCenter, gapWidthRad) {
+      const diff = Math.abs(normalizeAngle(angle - gapCenter + Math.PI) - Math.PI);
+      return diff < gapWidthRad * 0.5;
+    }
+
+    /**
+     * ============================================================================
+     * 4. SIMULATION ENGINE FOR ALL 8 PRESETS
+     * ============================================================================
+     */
+    class SimulationRunner {
+      constructor(presetId, params, width = 720, height = 1280, isThumbnail = false) {
+        this.presetId = presetId;
+        this.params = { ...params };
+        this.w = width;
+        this.h = height;
+        this.cx = width / 2;
+        this.cy = height / 2;
+        this.isThumbnail = isThumbnail;
+        this.scale = isThumbnail ? (width / 720) : 1;
+        this.time = 0;
+        this.combo = 0;
+        this.state = {};
+        this.reset();
+      }
+
+      updateParams(newParams) {
+        const old = this.params;
+        this.params = { ...newParams };
+        // Structural changes require full re-init, physics tweaks update live
+        const structuralKeys = ['ringCount', 'initialBalls', 'spikeCount', 'shaftWidth', 'spikeDepth', 'dotSize', 'pattern', 'stripeWidth', 'palette', 'arenaRadius', 'fighterCount', 'ballCount', 'coreHits'];
+        const needsReset = structuralKeys.some(k => old[k] !== newParams[k]);
+        if (needsReset) {
+          this.reset();
+        }
+      }
+
+      reset() {
+        this.time = 0;
+        this.combo = 0;
+        const p = this.params;
+        const s = this.scale;
+
+        if (this.presetId === 'ring_escape') {
+          const rings = [];
+          const minR = 52 * s;
+          const maxR = p.outerRadius * s;
+          for (let i = 0; i < p.ringCount; i++) {
+            const t = p.ringCount > 1 ? i / (p.ringCount - 1) : 0;
+            rings.push({
+              radius: minR + (maxR - minR) * t,
+              angle: i * p.spiralShift,
+              speed: (i % 2 === 0 ? 1 : -1) * (0.7 + t * 0.6),
+              alive: true,
+              flash: 0,
+              t
+            });
+          }
+          this.state = {
+            rings,
+            ball: {
+              x: this.cx,
+              y: this.cy - 10 * s,
+              vx: (Math.random() - 0.5) * 260 * s,
+              vy: -180 * s,
+              trail: []
+            },
+            particles: []
+          };
+        }
+
+        else if (this.presetId === 'multiplier_traps') {
+          const balls = [];
+          for (let i = 0; i < p.initialBalls; i++) {
+            const a = (i / p.initialBalls) * Math.PI * 2;
+            balls.push({
+              x: this.cx + Math.cos(a) * 25 * s,
+              y: this.cy + Math.sin(a) * 25 * s,
+              vx: (Math.random() - 0.5) * 240 * s,
+              vy: (Math.random() - 0.5) * 240 * s,
+              hue: (i * 65) % 360,
+              cooldown: 0.4
+            });
+          }
+          this.state = {
+            angle1: 0,
+            angle2: Math.PI,
+            balls,
+            particles: []
+          };
+        }
+
+        else if (this.presetId === 'spiked_shaft') {
+          this.state = {
+            shapes: [this.createShaftShape(0)],
+            particles: [],
+            gateFlash: 0
+          };
+        }
+
+        else if (this.presetId === 'ring_multipliers') {
+          const stack = [];
+          const count = Math.min(p.ballCount, 80);
+          for (let i = 0; i < count; i++) {
+            stack.push({
+              val: (i % 5) + 1,
+              hue: (i * 38) % 360,
+              yOffset: 0
+            });
+          }
+          this.state = {
+            orbitAngle: -Math.PI / 2,
+            orbitSpeed: 1,
+            stack,
+            ejected: [],
+            ringAngles: Array.from({ length: p.ringCount }, (_, i) => i * 0.8)
+          };
+        }
+
+        else if (this.presetId === 'ball_breaker') {
+          const dots = [];
+          const arenaR = p.arenaRadius * s;
+          const dotR = p.dotSize * s;
+          const spacing = dotR * 2.15;
+          const cols = Math.floor((arenaR * 2) / spacing);
+          for (let ix = -cols; ix <= cols; ix++) {
+            for (let iy = -cols; iy <= cols; iy++) {
+              const x = this.cx + ix * spacing + (iy % 2) * (spacing * 0.5);
+              const y = this.cy + iy * spacing * 0.88;
+              const dist = Math.hypot(x - this.cx, y - this.cy);
+              if (dist < arenaR - dotR * 1.4 && dist > 48 * s) {
+                dots.push({
+                  x, y,
+                  dist,
+                  angle: Math.atan2(y - this.cy, x - this.cx),
+                  row: iy,
+                  alive: true
+                });
+              }
+            }
+          }
+          const ang = Math.random() * Math.PI * 2;
+          const spd = p.breakerSpeed * s;
+          this.state = {
+            dots,
+            fallingDots: [],
+            breaker: {
+              x: this.cx,
+              y: this.cy,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              trail: []
+            }
+          };
+        }
+
+        else if (this.presetId === 'laser_battles') {
+          const fighters = [];
+          const arenaR = 290 * s;
+          const palettes = {
+            cyber: ['#22d3ee', '#f43f5e', '#a855f7', '#10b981', '#facc15', '#fb923c'],
+            fireice: ['#ff4d00', '#00e5ff', '#ff9e00', '#3b82f6', '#f43f5e', '#38bdf8'],
+            toxic: ['#a3e635', '#ec4899', '#2dd4bf', '#facc15', '#c084fc', '#4ade80']
+          };
+          const cols = palettes[p.palette] || palettes.cyber;
+          for (let i = 0; i < p.fighterCount; i++) {
+            const a = (i / p.fighterCount) * Math.PI * 2;
+            const moveA = a + 1.1;
+            fighters.push({
+              x: this.cx + Math.cos(a) * arenaR * 0.48,
+              y: this.cy + Math.sin(a) * arenaR * 0.48,
+              vx: Math.cos(moveA) * p.speed * s,
+              vy: Math.sin(moveA) * p.speed * s,
+              aimAngle: a + Math.PI,
+              color: cols[i % cols.length],
+              beams: []
+            });
+          }
+          this.state = { arenaR, fighters };
+        }
+
+        else if (this.presetId === 'comet_rings') {
+          const rings = [];
+          const minR = 68 * s;
+          const maxR = 305 * s;
+          for (let i = 0; i < p.ringCount; i++) {
+            const t = p.ringCount > 1 ? i / (p.ringCount - 1) : 0;
+            rings.push({
+              radius: minR + (maxR - minR) * t,
+              angle: (i * 0.55) % (Math.PI * 2),
+              gapAngle: (65 - t * 20) * (Math.PI / 180),
+              dir: i % 2 === 0 ? 1 : -1,
+              alive: true
+            });
+          }
+          const a = -Math.PI / 3;
+          this.state = {
+            rings,
+            coreHp: p.coreHits,
+            maxCoreHp: p.coreHits,
+            coreFlash: 0,
+            comet: {
+              x: this.cx + Math.cos(a) * (maxR + 30 * s),
+              y: this.cy + Math.sin(a) * (maxR + 30 * s),
+              vx: -Math.cos(a) * p.cometSpeed * s * 0.7 + 180 * s,
+              vy: -Math.sin(a) * p.cometSpeed * s * 0.7,
+              ignited: false,
+              tail: []
+            },
+            sparks: []
+          };
+        }
+
+        else if (this.presetId === 'classic_ball_rings') {
+          const rings = [];
+          const minR = 65 * s;
+          const maxR = p.outerRadius * s;
+          for (let i = 0; i < p.ringCount; i++) {
+            const t = p.ringCount > 1 ? i / (p.ringCount - 1) : 0;
+            rings.push({
+              radius: minR + (maxR - minR) * t,
+              angle: i * 0.45,
+              dir: i % 2 === 0 ? 1 : -1,
+              alive: true,
+              t
+            });
+          }
+          this.state = {
+            rings,
+            ball: {
+              x: this.cx + 8 * s,
+              y: this.cy - 12 * s,
+              vx: 210 * s,
+              vy: -140 * s,
+              trail: []
+            },
+            particles: []
+          };
+        }
+      }
+
+      createShaftShape(index = 0) {
+        const s = this.scale;
+        const topY = this.cy - 340 * s;
+        return {
+          x: this.cx + (Math.random() - 0.5) * 40 * s,
+          y: topY + 25 * s,
+          vx: (Math.random() - 0.5) * 160 * s,
+          vy: 40 * s,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 6,
+          hue: (index * 45 + 50) % 360
+        };
+      }
+
+      spawnBurst(x, y, color, count = 18, speedMult = 1) {
+        if (!this.state.particles) this.state.particles = [];
+        const s = this.scale;
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = (60 + Math.random() * 240) * s * speedMult;
+          this.state.particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            life: 1.0,
+            decay: 1.2 + Math.random() * 1.2,
+            size: (2 + Math.random() * 3) * s,
+            color
+          });
+        }
+      }
+
+      step(dt) {
+        // Clamp dt for stability
+        dt = Math.min(dt, 0.033);
+        this.time += dt;
+        const p = this.params;
+        const s = this.scale;
+
+        // Update generic particles if present
+        if (this.state.particles) {
+          for (let i = this.state.particles.length - 1; i >= 0; i--) {
+            const pt = this.state.particles[i];
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy += 380 * s * dt;
+            pt.life -= pt.decay * dt;
+            if (pt.life <= 0) this.state.particles.splice(i, 1);
+          }
+        }
+
+        // 1. RING ESCAPE
+        if (this.presetId === 'ring_escape') {
+          const { rings, ball } = this.state;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+          const ballR = p.ballSize * s;
+
+          for (const r of rings) {
+            if (r.alive) {
+              r.angle += r.speed * p.rotSpeed * dt;
+            }
+          }
+
+          ball.vy += p.gravity * s * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+
+          ball.trail.push({ x: ball.x, y: ball.y });
+          const maxTrail = p.trailMode === 'none' ? 0 : p.trailMode === 'short' ? 12 : 34;
+          while (ball.trail.length > maxTrail) ball.trail.shift();
+
+          const dx = ball.x - this.cx;
+          const dy = ball.y - this.cy;
+          const dist = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+
+          // Find innermost alive ring
+          const activeRing = rings.find(r => r.alive);
+          if (activeRing) {
+            if (dist + ballR >= activeRing.radius) {
+              if (isAngleInGap(ang, activeRing.angle, gapRad)) {
+                // Escaped through gap -> shatter ring!
+                activeRing.alive = false;
+                this.combo++;
+                if (!this.isThumbnail) sound.playBounce(this.combo, 'shatter');
+                const ringCol = lerpColor(p.innerColor, p.outerColor, activeRing.t);
+                if (p.shatterMode === 'particles') {
+                  for (let k = 0; k < 36; k++) {
+                    const pa = (k / 36) * Math.PI * 2;
+                    this.state.particles.push({
+                      x: this.cx + Math.cos(pa) * activeRing.radius,
+                      y: this.cy + Math.sin(pa) * activeRing.radius,
+                      vx: Math.cos(pa) * 90 * s + (Math.random() - 0.5) * 60 * s,
+                      vy: Math.sin(pa) * 90 * s - 40 * s,
+                      life: 1.1,
+                      decay: 0.9,
+                      size: 3.5 * s,
+                      color: ringCol
+                    });
+                  }
+                }
+              } else {
+                // Bounce off ring wall
+                const nx = dx / (dist || 1);
+                const ny = dy / (dist || 1);
+                const dot = ball.vx * nx + ball.vy * ny;
+                if (dot > 0) {
+                  ball.vx -= 2 * dot * nx;
+                  ball.vy -= 2 * dot * ny;
+                  // Add slight tangential spin impulse from rotating ring
+                  ball.vx += -ny * activeRing.speed * 45 * s;
+                  ball.vy += nx * activeRing.speed * 45 * s;
+                  ball.x = this.cx + nx * (activeRing.radius - ballR - 1);
+                  ball.y = this.cy + ny * (activeRing.radius - ballR - 1);
+                  if (!this.isThumbnail) sound.playBounce(this.combo, 'marimba');
+                }
+              }
+            }
+          } else {
+            // All rings cleared -> smooth auto reset after brief pause
+            if (dist > p.outerRadius * s * 1.35) {
+              this.reset();
+            }
+          }
+        }
+
+        // 2. MULTIPLIER TRAPS
+        else if (this.presetId === 'multiplier_traps') {
+          this.state.angle1 += p.rotSpeed * dt;
+          this.state.angle2 -= p.rotSpeed * 1.15 * dt;
+          const outerR = 305 * s;
+          const trapR = p.trapRadius * s;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+          const ballR = p.ballSize * s;
+          const newBalls = [];
+
+          for (let i = this.state.balls.length - 1; i >= 0; i--) {
+            const b = this.state.balls[i];
+            if (b.cooldown > 0) b.cooldown -= dt;
+            b.vy += p.gravity * s * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+
+            const dx = b.x - this.cx;
+            const dy = b.y - this.cy;
+            const dist = Math.hypot(dx, dy);
+            const ang = Math.atan2(dy, dx);
+
+            // Check collisions with the two rotating traps
+            const traps = [this.state.angle1, this.state.angle2];
+            for (const tAngle of traps) {
+              if (Math.abs(dist - trapR) < ballR + 4 * s) {
+                if (!isAngleInGap(ang, tAngle, gapRad)) {
+                  const nx = dx / (dist || 1);
+                  const ny = dy / (dist || 1);
+                  const side = dist < trapR ? -1 : 1;
+                  const dot = b.vx * nx + b.vy * ny;
+                  if ((side === -1 && dot > 0) || (side === 1 && dot < 0)) {
+                    b.vx -= 2 * dot * nx;
+                    b.vy -= 2 * dot * ny;
+                    b.x = this.cx + nx * (trapR + side * (ballR + 5 * s));
+                    b.y = this.cy + ny * (trapR + side * (ballR + 5 * s));
+                    if (!this.isThumbnail) sound.playBounce(this.state.balls.length, 'pop');
+                  }
+                } else if (b.cooldown <= 0 && this.state.balls.length + newBalls.length < p.maxBalls) {
+                  // Ball squeezed through trap opening -> multiply!
+                  b.cooldown = 0.75;
+                  this.combo++;
+                  if (!this.isThumbnail) sound.playBounce(this.combo, 'marimba');
+                  for (let m = 1; m < p.multiplyFactor; m++) {
+                    newBalls.push({
+                      x: b.x + (Math.random() - 0.5) * 10 * s,
+                      y: b.y + (Math.random() - 0.5) * 10 * s,
+                      vx: -b.vx * (0.85 + Math.random() * 0.3),
+                      vy: b.vy * 0.9 - 120 * s,
+                      hue: (b.hue + 40 * m) % 360,
+                      cooldown: 0.85
+                    });
+                  }
+                }
+              }
+            }
+
+            // Outer boundary circle bounce
+            if (dist + ballR > outerR) {
+              const nx = dx / (dist || 1);
+              const ny = dy / (dist || 1);
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot > 0) {
+                b.vx -= 2 * dot * nx * 0.96;
+                b.vy -= 2 * dot * ny * 0.96;
+                b.x = this.cx + nx * (outerR - ballR - 1);
+                b.y = this.cy + ny * (outerR - ballR - 1);
+              }
+            }
+          }
+          if (newBalls.length > 0) {
+            this.state.balls.push(...newBalls);
+          }
+        }
+
+        // 3. SPIKED SHAFT
+        else if (this.presetId === 'spiked_shaft') {
+          if (this.state.gateFlash > 0) this.state.gateFlash -= dt * 2.5;
+          const halfW = (p.shaftWidth * 0.5) * s;
+          const topY = this.cy - 340 * s;
+          const botY = this.cy + 310 * s;
+          const funnelY = botY + 55 * s;
+          const spikeH = (botY - topY) / p.spikeCount;
+          const depth = p.spikeDepth * s;
+          const shapeR = p.shapeSize * s;
+
+          const toSpawn = [];
+          for (let i = this.state.shapes.length - 1; i >= 0; i--) {
+            const sh = this.state.shapes[i];
+            sh.vy += p.gravity * s * dt;
+            sh.x += sh.vx * dt;
+            sh.y += sh.vy * dt;
+            sh.angle += sh.vAngle * dt;
+
+            // Top ceiling bounce
+            if (sh.y - shapeR < topY) {
+              sh.y = topY + shapeR;
+              sh.vy = Math.abs(sh.vy) * 0.8;
+            }
+
+            // Sawtooth spike walls collision
+            if (sh.y >= topY && sh.y <= botY) {
+              const localY = (sh.y - topY) % spikeH;
+              const phase = localY / spikeH; // 0..1
+              const spikeInset = phase < 0.5 ? (phase * 2) * depth : ((1 - phase) * 2) * depth;
+              const leftWallX = this.cx - halfW + spikeInset;
+              const rightWallX = this.cx + halfW - spikeInset;
+
+              if (sh.x - shapeR < leftWallX) {
+                sh.x = leftWallX + shapeR;
+                sh.vx = Math.abs(sh.vx) * 0.82 + 95 * s;
+                sh.vy -= 65 * s;
+                sh.vAngle = (Math.random() - 0.5) * 10;
+                if (!this.isThumbnail) sound.playBounce(i, 'marimba');
+              } else if (sh.x + shapeR > rightWallX) {
+                sh.x = rightWallX - shapeR;
+                sh.vx = -Math.abs(sh.vx) * 0.82 - 95 * s;
+                sh.vy -= 65 * s;
+                sh.vAngle = (Math.random() - 0.5) * 10;
+                if (!this.isThumbnail) sound.playBounce(i + 2, 'marimba');
+              }
+            } else if (sh.y > botY) {
+              // Funnel tapering toward green exit gate
+              const gateHalfW = 36 * s;
+              const t = Math.min(1, (sh.y - botY) / (funnelY - botY));
+              const curHalfW = halfW * (1 - t) + gateHalfW * t;
+
+              if (sh.y >= funnelY) {
+                // Exited through green gate!
+                this.state.shapes.splice(i, 1);
+                this.state.gateFlash = 1.0;
+                this.combo++;
+                if (!this.isThumbnail) sound.playBounce(this.combo, 'pop');
+                this.spawnBurst(sh.x, funnelY, '#22c55e', 14, 0.8);
+
+                const countToAdd = this.state.shapes.length < 45 ? p.spawnMultiplier : 1;
+                for (let k = 0; k < countToAdd; k++) {
+                  toSpawn.push(this.createShaftShape(this.combo + k));
+                }
+                continue;
+              } else {
+                if (sh.x - shapeR < this.cx - curHalfW) {
+                  sh.x = this.cx - curHalfW + shapeR;
+                  sh.vx = Math.abs(sh.vx) * 0.7 + 40 * s;
+                } else if (sh.x + shapeR > this.cx + curHalfW) {
+                  sh.x = this.cx + curHalfW - shapeR;
+                  sh.vx = -Math.abs(sh.vx) * 0.7 - 40 * s;
+                }
+              }
+            }
+          }
+          if (toSpawn.length > 0) this.state.shapes.push(...toSpawn);
+          if (this.state.shapes.length === 0) {
+            this.state.shapes.push(this.createShaftShape(0));
+          }
+        }
+
+        // 4. RING MULTIPLIERS
+        else if (this.presetId === 'ring_multipliers') {
+          const outerR = p.outerRadius * s;
+          const angVel = (p.speed * s) / outerR;
+          this.state.orbitAngle += angVel * dt * (1 - p.damping * 0.3);
+
+          for (let i = 0; i < this.state.ringAngles.length; i++) {
+            this.state.ringAngles[i] += (i % 2 === 0 ? 1 : -1) * 0.9 * dt;
+          }
+
+          // Check if striker hits the top of the central multiplier column
+          const normA = normalizeAngle(this.state.orbitAngle);
+          // Top is 3*PI/2 (or -PI/2)
+          if (Math.abs(normA - Math.PI * 1.5) < angVel * dt * 1.2 && this.state.stack.length > 0) {
+            const popped = this.state.stack.shift();
+            this.combo += p.multiplierStep;
+            if (!this.isThumbnail) sound.playBounce(this.combo, 'marimba');
+
+            const launchA = this.state.orbitAngle + 0.4;
+            this.state.ejected.push({
+              x: this.cx + Math.cos(launchA) * outerR * 0.85,
+              y: this.cy + Math.sin(launchA) * outerR * 0.85,
+              vx: Math.cos(launchA + Math.PI / 2) * p.speed * s * 0.7,
+              vy: Math.sin(launchA + Math.PI / 2) * p.speed * s * 0.7,
+              hue: popped.hue,
+              val: popped.val * p.multiplierStep,
+              life: 1.5
+            });
+          }
+
+          // Update ejected balls bouncing around outer ring
+          for (let i = this.state.ejected.length - 1; i >= 0; i--) {
+            const eb = this.state.ejected[i];
+            eb.vy += 650 * s * dt;
+            eb.x += eb.vx * dt;
+            eb.y += eb.vy * dt;
+            eb.life -= dt * 0.45;
+            const dx = eb.x - this.cx;
+            const dy = eb.y - this.cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > outerR - 12 * s) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const dot = eb.vx * nx + eb.vy * ny;
+              if (dot > 0) {
+                eb.vx -= 2 * dot * nx * 0.88;
+                eb.vy -= 2 * dot * ny * 0.88;
+              }
+            }
+            if (eb.life <= 0) this.state.ejected.splice(i, 1);
+          }
+
+          if (this.state.stack.length === 0 && this.state.ejected.length === 0) {
+            this.reset();
+          }
+        }
+
+        // 5. BALL BREAKER
+        else if (this.presetId === 'ball_breaker') {
+          const { breaker, dots } = this.state;
+          const arenaR = p.arenaRadius * s;
+          const bR = p.breakerSize * s;
+          const dR = p.dotSize * s;
+
+          // Maintain constant brisk speed
+          const curSpd = Math.hypot(breaker.vx, breaker.vy) || 1;
+          const targetSpd = p.breakerSpeed * s;
+          breaker.vx = (breaker.vx / curSpd) * targetSpd;
+          breaker.vy = (breaker.vy / curSpd) * targetSpd;
+
+          breaker.x += breaker.vx * dt;
+          breaker.y += breaker.vy * dt;
+          breaker.trail.push({ x: breaker.x, y: breaker.y });
+          if (breaker.trail.length > 14) breaker.trail.shift();
+
+          // Arena boundary bounce
+          const dx = breaker.x - this.cx;
+          const dy = breaker.y - this.cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist + bR > arenaR) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const dot = breaker.vx * nx + breaker.vy * ny;
+            if (dot > 0) {
+              // Slight random angle perturbation so it clears every corner
+              const jitter = (Math.random() - 0.5) * 0.25;
+              const rx = breaker.vx - 2 * dot * nx;
+              const ry = breaker.vy - 2 * dot * ny;
+              const cos = Math.cos(jitter);
+              const sin = Math.sin(jitter);
+              breaker.vx = rx * cos - ry * sin;
+              breaker.vy = rx * sin + ry * cos;
+              breaker.x = this.cx + nx * (arenaR - bR - 1);
+              breaker.y = this.cy + ny * (arenaR - bR - 1);
+            }
+          }
+
+          // Check mosaic dot collisions
+          let aliveCount = 0;
+          for (const d of dots) {
+            if (!d.alive) continue;
+            aliveCount++;
+            const ddx = breaker.x - d.x;
+            const ddy = breaker.y - d.y;
+            const dDist = Math.hypot(ddx, ddy);
+            if (dDist < bR + dR) {
+              d.alive = false;
+              aliveCount--;
+              this.combo++;
+              if (!this.isThumbnail) sound.playBounce(this.combo, 'pop');
+              this.spawnBurst(d.x, d.y, '#ffffff', 4, 0.5);
+            }
+          }
+          if (aliveCount === 0) {
+            this.reset();
+          }
+        }
+
+        // 6. LASER BATTLES
+        else if (this.presetId === 'laser_battles') {
+          const { fighters, arenaR } = this.state;
+          const fR = p.fighterSize * s;
+
+          for (let i = 0; i < fighters.length; i++) {
+            const f = fighters[i];
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+
+            const dx = f.x - this.cx;
+            const dy = f.y - this.cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist + fR > arenaR) {
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const dot = f.vx * nx + f.vy * ny;
+              if (dot > 0) {
+                f.vx -= 2 * dot * nx;
+                f.vy -= 2 * dot * ny;
+                f.x = this.cx + nx * (arenaR - fR - 1);
+                f.y = this.cy + ny * (arenaR - fR - 1);
+                if (!this.isThumbnail) sound.playBounce(i, 'laser');
+              }
+            }
+
+            // Aim at next opponent or spin
+            const target = fighters[(i + 1) % fighters.length];
+            if (p.fireMode === 'spin') {
+              f.aimAngle += 3.2 * dt;
+            } else {
+              f.aimAngle = Math.atan2(target.y - f.y, target.x - f.x);
+            }
+
+            // Raycast beam to arena circle intersection
+            const dirX = Math.cos(f.aimAngle);
+            const dirY = Math.sin(f.aimAngle);
+            // Solve |(f - c) + t*dir|^2 = arenaR^2
+            const ox = f.x - this.cx;
+            const oy = f.y - this.cy;
+            const b = ox * dirX + oy * dirY;
+            const c = ox * ox + oy * oy - arenaR * arenaR;
+            const disc = Math.max(0, b * b - c);
+            const tHit = -b + Math.sqrt(disc);
+
+            const endX = p.fireMode === 'cross' ? target.x : f.x + dirX * tHit;
+            const endY = p.fireMode === 'cross' ? target.y : f.y + dirY * tHit;
+
+            f.beams.push({
+              x1: f.x, y1: f.y,
+              x2: endX, y2: endY,
+              alpha: 1.0
+            });
+
+            for (let k = f.beams.length - 1; k >= 0; k--) {
+              f.beams[k].alpha -= p.trailFade * 60 * dt;
+              if (f.beams[k].alpha <= 0) f.beams.splice(k, 1);
+            }
+          }
+        }
+
+        // 7. COMET IN RINGS
+        else if (this.presetId === 'comet_rings') {
+          const { rings, comet } = this.state;
+          if (this.state.coreFlash > 0) this.state.coreFlash -= dt * 3;
+          const coreR = 32 * s;
+
+          for (const r of rings) {
+            if (r.alive) r.angle += r.dir * p.rotSpeed * dt;
+          }
+
+          comet.x += comet.vx * dt;
+          comet.y += comet.vy * dt;
+          comet.tail.push({ x: comet.x, y: comet.y });
+          while (comet.tail.length > p.tailLength) comet.tail.shift();
+
+          const dx = comet.x - this.cx;
+          const dy = comet.y - this.cy;
+          const dist = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+
+          // Outer containment
+          const maxBound = 335 * s;
+          if (dist > maxBound) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const dot = comet.vx * nx + comet.vy * ny;
+            if (dot > 0) {
+              comet.vx -= 2 * dot * nx;
+              comet.vy -= 2 * dot * ny;
+            }
+          }
+
+          // Ring interactions
+          for (const r of rings) {
+            if (!r.alive) continue;
+            if (Math.abs(dist - r.radius) < 10 * s) {
+              if (isAngleInGap(ang, r.angle, r.gapAngle) || comet.ignited) {
+                r.alive = false;
+                this.combo++;
+                if (!this.isThumbnail) sound.playBounce(this.combo, 'shatter');
+                this.spawnBurst(comet.x, comet.y, p.ringColor, 14, 0.9);
+              } else {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const dot = comet.vx * nx + comet.vy * ny;
+                comet.vx -= 2 * dot * nx;
+                comet.vy -= 2 * dot * ny;
+                comet.x += nx * (dist > r.radius ? 12 : -12) * s;
+                comet.y += ny * (dist > r.radius ? 12 : -12) * s;
+                if (!this.isThumbnail) sound.playBounce(this.combo, 'marimba');
+              }
+            }
+          }
+
+          // Central core hit!
+          if (dist < coreR + 10 * s) {
+            const nx = dx / (dist || 1);
+            const ny = dy / (dist || 1);
+            comet.vx = nx * p.cometSpeed * s;
+            comet.vy = ny * p.cometSpeed * s;
+            comet.x = this.cx + nx * (coreR + 14 * s);
+            comet.y = this.cy + ny * (coreR + 14 * s);
+            comet.ignited = true;
+            this.state.coreHp--;
+            this.state.coreFlash = 1.0;
+            if (!this.isThumbnail) sound.playBounce(10, 'shatter');
+            this.spawnBurst(this.cx, this.cy, '#f97316', 28, 1.4);
+
+            if (this.state.coreHp <= 0) {
+              this.reset();
+            }
+          }
+        }
+
+        // 8. CLASSIC BALL IN RINGS ("Шарик в кольцах (наш)")
+        else if (this.presetId === 'classic_ball_rings') {
+          const { rings, ball } = this.state;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+          const ballR = p.ballSize * s;
+
+          for (const r of rings) {
+            if (r.alive) r.angle += r.dir * p.rotSpeed * dt;
+          }
+
+          ball.vy += p.gravity * s * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 22) ball.trail.shift();
+
+          const dx = ball.x - this.cx;
+          const dy = ball.y - this.cy;
+          const dist = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+
+          const activeRing = rings.find(r => r.alive);
+          if (activeRing) {
+            if (dist + ballR >= activeRing.radius) {
+              if (isAngleInGap(ang, activeRing.angle, gapRad)) {
+                activeRing.alive = false;
+                this.combo++;
+                if (!this.isThumbnail) sound.playBounce(this.combo, 'pop');
+                this.spawnBurst(ball.x, ball.y, '#4ade80', 22, 1.1);
+              } else {
+                const nx = dx / (dist || 1);
+                const ny = dy / (dist || 1);
+                const dot = ball.vx * nx + ball.vy * ny;
+                if (dot > 0) {
+                  ball.vx = (ball.vx - 2 * dot * nx) * p.bounciness;
+                  ball.vy = (ball.vy - 2 * dot * ny) * p.bounciness;
+                  // Cap max velocity so physics remains crisp
+                  const spd = Math.hypot(ball.vx, ball.vy);
+                  const maxSpd = 1450 * s;
+                  if (spd > maxSpd) {
+                    ball.vx = (ball.vx / spd) * maxSpd;
+                    ball.vy = (ball.vy / spd) * maxSpd;
+                  }
+                  ball.x = this.cx + nx * (activeRing.radius - ballR - 1);
+                  ball.y = this.cy + ny * (activeRing.radius - ballR - 1);
+                  if (!this.isThumbnail) sound.playBounce(this.combo, 'marimba');
+                }
+              }
+            }
+          } else if (dist > p.outerRadius * s * 1.4) {
+            this.reset();
+          }
+        }
+      }
+
+      render(ctx) {
+        const p = this.params;
+        const s = this.scale;
+
+        // Clean dark studio background
+        ctx.fillStyle = '#07080b';
+        ctx.fillRect(0, 0, this.w, this.h);
+
+        // Render generic particles
+        if (this.state.particles) {
+          for (const pt of this.state.particles) {
+            ctx.globalAlpha = Math.max(0, pt.life);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 1. RING ESCAPE RENDER
+        if (this.presetId === 'ring_escape') {
+          const { rings, ball } = this.state;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+          ctx.lineCap = 'round';
+
+          for (const r of rings) {
+            if (!r.alive) continue;
+            ctx.strokeStyle = lerpColor(p.innerColor, p.outerColor, r.t);
+            ctx.lineWidth = 4.2 * s;
+            ctx.beginPath();
+            ctx.arc(this.cx, this.cy, r.radius, r.angle + gapRad * 0.5, r.angle + Math.PI * 2 - gapRad * 0.5);
+            ctx.stroke();
+          }
+
+          if (p.centerTarget) {
+            ctx.fillStyle = '#34d399';
+            ctx.shadowColor = '#34d399';
+            ctx.shadowBlur = 12 * s;
+            ctx.beginPath();
+            ctx.arc(this.cx, this.cy, 6 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+
+          // Ball Trail
+          for (let i = 0; i < ball.trail.length; i++) {
+            const t = (i + 1) / ball.trail.length;
+            ctx.fillStyle = `rgba(250, 204, 21, ${t * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(ball.trail[i].x, ball.trail[i].y, p.ballSize * s * t * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ball
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 14 * s;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, p.ballSize * s, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // 2. MULTIPLIER TRAPS RENDER
+        else if (this.presetId === 'multiplier_traps') {
+          const outerR = 305 * s;
+          const trapR = p.trapRadius * s;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+
+          // Outer ring
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.arc(this.cx, this.cy, outerR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Two counter-rotating C-traps
+          ctx.strokeStyle = p.trapColor;
+          ctx.shadowColor = p.trapColor;
+          ctx.shadowBlur = 10 * s;
+          ctx.lineWidth = 6 * s;
+          ctx.lineCap = 'round';
+
+          for (const a of [this.state.angle1, this.state.angle2]) {
+            ctx.beginPath();
+            ctx.arc(this.cx, this.cy, trapR, a + gapRad * 0.5, a + Math.PI * 2 - gapRad * 0.5);
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+
+          // Balls
+          for (const b of this.state.balls) {
+            ctx.fillStyle = `hsl(${b.hue}, 92%, 62%)`;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, p.ballSize * s, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3. SPIKED SHAFT RENDER
+        else if (this.presetId === 'spiked_shaft') {
+          const halfW = (p.shaftWidth * 0.5) * s;
+          const topY = this.cy - 340 * s;
+          const botY = this.cy + 310 * s;
+          const funnelY = botY + 55 * s;
+          const spikeH = (botY - topY) / p.spikeCount;
+          const depth = p.spikeDepth * s;
+          const gateHalfW = 36 * s;
+
+          ctx.strokeStyle = p.wallColor;
+          ctx.lineWidth = 3.5 * s;
+          ctx.lineJoin = 'round';
+
+          // Left wall + spikes
+          ctx.beginPath();
+          ctx.moveTo(this.cx - halfW, topY);
+          for (let i = 0; i < p.spikeCount; i++) {
+            const y0 = topY + i * spikeH;
+            ctx.lineTo(this.cx - halfW + depth, y0 + spikeH * 0.5);
+            ctx.lineTo(this.cx - halfW, y0 + spikeH);
+          }
+          ctx.lineTo(this.cx - gateHalfW, funnelY);
+          ctx.stroke();
+
+          // Right wall + spikes
+          ctx.beginPath();
+          ctx.moveTo(this.cx + halfW, topY);
+          for (let i = 0; i < p.spikeCount; i++) {
+            const y0 = topY + i * spikeH;
+            ctx.lineTo(this.cx + halfW - depth, y0 + spikeH * 0.5);
+            ctx.lineTo(this.cx + halfW, y0 + spikeH);
+          }
+          ctx.lineTo(this.cx + gateHalfW, funnelY);
+          ctx.stroke();
+
+          // Top bar
+          ctx.beginPath();
+          ctx.moveTo(this.cx - halfW, topY);
+          ctx.lineTo(this.cx + halfW, topY);
+          ctx.stroke();
+
+          // Glowing green exit gate
+          ctx.fillStyle = '#22c55e';
+          ctx.shadowColor = '#22c55e';
+          ctx.shadowBlur = (12 + this.state.gateFlash * 18) * s;
+          ctx.fillRect(this.cx - gateHalfW, funnelY - 4 * s, gateHalfW * 2, 10 * s);
+          ctx.shadowBlur = 0;
+
+          // Falling shapes
+          const sz = p.shapeSize * s;
+          for (const sh of this.state.shapes) {
+            ctx.save();
+            ctx.translate(sh.x, sh.y);
+            ctx.rotate(sh.angle);
+            ctx.strokeStyle = p.shapeColor;
+            ctx.lineWidth = 2.8 * s;
+            ctx.beginPath();
+            if (p.shapeType === 'square') {
+              ctx.rect(-sz * 0.8, -sz * 0.8, sz * 1.6, sz * 1.6);
+            } else if (p.shapeType === 'circle') {
+              ctx.arc(0, 0, sz * 0.85, 0, Math.PI * 2);
+            } else if (p.shapeType === 'star') {
+              for (let k = 0; k < 10; k++) {
+                const rad = k % 2 === 0 ? sz : sz * 0.45;
+                const a = (k * Math.PI) / 5;
+                if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              }
+              ctx.closePath();
+            } else {
+              // Triangle
+              for (let k = 0; k < 3; k++) {
+                const a = (k * Math.PI * 2) / 3 - Math.PI / 2;
+                if (k === 0) ctx.moveTo(Math.cos(a) * sz, Math.sin(a) * sz);
+                else ctx.lineTo(Math.cos(a) * sz, Math.sin(a) * sz);
+              }
+              ctx.closePath();
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 4. RING MULTIPLIERS RENDER
+        else if (this.presetId === 'ring_multipliers') {
+          const outerR = p.outerRadius * s;
+          const stepR = (outerR - 65 * s) / p.ringCount;
+
+          // Draw nested rings with openings
+          for (let i = 0; i < p.ringCount; i++) {
+            const r = outerR - i * stepR;
+            const a = this.state.ringAngles[i] || 0;
+            ctx.strokeStyle = p.colorTheme === 'rainbow'
+              ? `hsl(${(i * 55) % 360}, 90%, 60%)`
+              : p.colorTheme === 'neon' ? '#38bdf8' : '#f59e0b';
+            ctx.lineWidth = 4 * s;
+            ctx.beginPath();
+            if (i === 0) {
+              ctx.arc(this.cx, this.cy, r, 0, Math.PI * 2);
+            } else {
+              ctx.arc(this.cx, this.cy, r, a + 0.45, a + Math.PI * 2 - 0.45);
+            }
+            ctx.stroke();
+          }
+
+          // Central vertical tube of numbered multiplier balls
+          const visibleStack = this.state.stack.slice(0, 7);
+          const ballR = Math.min(18 * s, p.tubeWidth * 0.65 * s);
+          visibleStack.forEach((item, idx) => {
+            const y = this.cy - 20 * s + idx * (ballR * 2.25);
+            ctx.fillStyle = `hsl(${item.hue}, 85%, 62%)`;
+            ctx.beginPath();
+            ctx.arc(this.cx, y, ballR, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!this.isThumbnail) {
+              ctx.fillStyle = '#090d16';
+              ctx.font = `bold ${Math.round(11 * s)}px Inter`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`x${item.val * p.multiplierStep}`, this.cx, y);
+            }
+          });
+
+          // Orbiting wedge striker
+          const sx = this.cx + Math.cos(this.state.orbitAngle) * outerR;
+          const sy = this.cy + Math.sin(this.state.orbitAngle) * outerR;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 10 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ejected balls
+          for (const eb of this.state.ejected) {
+            ctx.globalAlpha = Math.min(1, eb.life);
+            ctx.fillStyle = `hsl(${eb.hue}, 90%, 65%)`;
+            ctx.beginPath();
+            ctx.arc(eb.x, eb.y, ballR * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // 5. BALL BREAKER RENDER
+        else if (this.presetId === 'ball_breaker') {
+          const { breaker, dots } = this.state;
+          const arenaR = p.arenaRadius * s;
+          const dR = p.dotSize * s;
+          const bR = p.breakerSize * s;
+
+          // Outer glowing ring
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 12 * s;
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.arc(this.cx, this.cy, arenaR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Mosaic dots
+          for (const d of dots) {
+            if (!d.alive) continue;
+            let hue = 0;
+            if (p.pattern === 'concentric') {
+              hue = (Math.floor(d.dist / (dR * p.stripeWidth * 1.4)) * 42) % 360;
+            } else if (p.pattern === 'spiral') {
+              hue = ((d.angle * 180 / Math.PI) + d.dist * 0.6) % 360;
+            } else {
+              hue = (Math.floor((d.row + 30) / p.stripeWidth) * 45) % 360;
+            }
+
+            if (p.palette === 'sunset') hue = (hue % 70);
+            else if (p.palette === 'ocean') hue = 170 + (hue % 90);
+            else if (p.palette === 'toxic') hue = 75 + (hue % 120);
+
+            ctx.fillStyle = `hsl(${hue}, 92%, 56%)`;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, dR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Breaker ball with glowing eye core
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 3.5 * s;
+          ctx.beginPath();
+          ctx.arc(breaker.x, breaker.y, bR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(breaker.x + breaker.vx * 0.005, breaker.y + breaker.vy * 0.005, bR * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 6. LASER BATTLES RENDER
+        else if (this.presetId === 'laser_battles') {
+          const { fighters, arenaR } = this.state;
+          const fR = p.fighterSize * s;
+
+          // Additive laser fans
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const f of fighters) {
+            for (const b of f.beams) {
+              ctx.strokeStyle = f.color;
+              ctx.globalAlpha = Math.max(0, b.alpha * 0.55);
+              ctx.lineWidth = p.beamWidth * s;
+              ctx.beginPath();
+              ctx.moveTo(b.x1, b.y1);
+              ctx.lineTo(b.x2, b.y2);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Arena ring
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.arc(this.cx, this.cy, arenaR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Fighters
+          for (const f of fighters) {
+            ctx.fillStyle = '#0b0f19';
+            ctx.strokeStyle = f.color;
+            ctx.shadowColor = f.color;
+            ctx.shadowBlur = 14 * s;
+            ctx.lineWidth = 3.5 * s;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, fR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, fR * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+
+        // 7. COMET IN RINGS RENDER
+        else if (this.presetId === 'comet_rings') {
+          const { rings, comet } = this.state;
+
+          // Rings
+          ctx.strokeStyle = p.ringColor;
+          ctx.lineWidth = 3.2 * s;
+          ctx.lineCap = 'round';
+          for (const r of rings) {
+            if (!r.alive) continue;
+            ctx.beginPath();
+            ctx.arc(this.cx, this.cy, r.radius, r.angle + r.gapAngle * 0.5, r.angle + Math.PI * 2 - r.gapAngle * 0.5);
+            ctx.stroke();
+          }
+
+          // Central Target Core
+          const coreR = 30 * s;
+          ctx.fillStyle = this.state.coreFlash > 0 ? '#ffffff' : '#1e293b';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3 * s;
+          ctx.beginPath();
+          ctx.arc(this.cx, this.cy, coreR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (!this.isThumbnail) {
+            ctx.fillStyle = '#facc15';
+            ctx.font = `bold ${Math.round(16 * s)}px Inter`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(this.state.coreHp), this.cx, this.cy);
+          }
+
+          // Comet Tail
+          const tailColors = {
+            fire: ['#f97316', '#ef4444'],
+            plasma: ['#ec4899', '#8b5cf6'],
+            emerald: ['#10b981', '#06b6d4']
+          };
+          const [cHead, cTail] = tailColors[p.cometTheme] || tailColors.fire;
+
+          for (let i = 0; i < comet.tail.length; i++) {
+            const t = (i + 1) / comet.tail.length;
+            ctx.fillStyle = lerpColor(cTail, cHead, t);
+            ctx.globalAlpha = t * 0.85;
+            ctx.beginPath();
+            ctx.arc(comet.tail[i].x, comet.tail[i].y, (3 + t * 11) * s, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Comet Head
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = cHead;
+          ctx.shadowBlur = 18 * s;
+          ctx.beginPath();
+          ctx.arc(comet.x, comet.y, 11 * s, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // 8. CLASSIC BALL IN RINGS RENDER
+        else if (this.presetId === 'classic_ball_rings') {
+          const { rings, ball } = this.state;
+          const gapRad = (p.gapAngle * Math.PI) / 180;
+
+          const schemes = {
+            neon_green: ['#10b981', '#a3e635'],
+            rainbow: ['#ec4899', '#38bdf8'],
+            cyber_purple: ['#7c5cff', '#f472b6'],
+            gold: ['#f59e0b', '#fef08a']
+          };
+          const [colA, colB] = schemes[p.colorScheme] || schemes.neon_green;
+
+          ctx.lineWidth = 6 * s;
+          ctx.lineCap = 'round';
+          for (const r of rings) {
+            if (!r.alive) continue;
+            const col = lerpColor(colA, colB, r.t);
+            ctx.strokeStyle = col;
+            ctx.shadowColor = col;
+            ctx.shadowBlur = 10 * s;
+            ctx.beginPath();
+            ctx.arc(this.cx, this.cy, r.radius, r.angle + gapRad * 0.5, r.angle + Math.PI * 2 - gapRad * 0.5);
+            ctx.stroke();
+          }
+          ctx.shadowBlur = 0;
+
+          // Trail
+          for (let i = 0; i < ball.trail.length; i++) {
+            const t = (i + 1) / ball.trail.length;
+            ctx.fillStyle = colB;
+            ctx.globalAlpha = t * 0.4;
+            ctx.beginPath();
+            ctx.arc(ball.trail[i].x, ball.trail[i].y, p.ballSize * s * t * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Main glowing character ball
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = colB;
+          ctx.shadowBlur = 16 * s;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, p.ballSize * s, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. APPLICATION STATE, UI RENDERING & VIDEO RECORDER
+     * ============================================================================
+     */
+    const appState = {
+      activePresetId: PRESETS[0].id,
+      presetConfigs: {},
+      mainRunner: null,
+      thumbRunners: [],
+      isRecording: false,
+      mediaRecorder: null,
+      recordedChunks: [],
+      recStartTime: 0,
+      recTimerInterval: null
+    };
+
+    // Initialize default configs for all 8 presets
+    PRESETS.forEach(p => {
+      appState.presetConfigs[p.id] = { ...p.defaults };
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600/95 border-emerald-400/40' :
+                 type === 'error' ? 'bg-rose-600/95 border-rose-400/40' :
+                 'bg-[#1e2330]/95 border-accent/50';
+      el.className = `${bg} border text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function buildPresetCards() {
+      const container = document.getElementById('preset-cards');
+      container.innerHTML = '';
+      appState.thumbRunners = [];
+
+      PRESETS.forEach((preset) => {
+        const isActive = preset.id === appState.activePresetId;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.presetId = preset.id;
+        card.className = `preset-card group text-left p-2.5 rounded-2xl border transition-all flex flex-col gap-2 cursor-pointer ${
+          isActive
+            ? 'bg-[#1d2130] border-accent ring-2 ring-accent/40 shadow-lg shadow-accent/15'
+            : 'bg-panel hover:bg-panelHover border-border'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-full aspect-square rounded-xl bg-[#07080b] overflow-hidden border border-white/5 relative">
+            <canvas width="180" height="180" class="w-full h-full block"></canvas>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="text-xs font-bold text-white group-hover:text-accentHover transition line-clamp-1">${preset.title}</div>
+            <div class="text-[10px] leading-snug text-slate-400 line-clamp-2">${preset.shortDesc}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => selectPreset(preset.id));
+        container.appendChild(card);
+
+        const thumbCanvas = card.querySelector('canvas');
+        const thumbRunner = new SimulationRunner(preset.id, appState.presetConfigs[preset.id], 180, 180, true);
+        appState.thumbRunners.push({ id: preset.id, canvas: thumbCanvas, ctx: thumbCanvas.getContext('2d'), runner: thumbRunner });
+      });
+    }
+
+    function updateActiveCardHighlight() {
+      document.querySelectorAll('.preset-card').forEach(card => {
+        const isActive = card.dataset.presetId === appState.activePresetId;
+        if (isActive) {
+          card.className = 'preset-card group text-left p-2.5 rounded-2xl border transition-all flex flex-col gap-2 cursor-pointer bg-[#1d2130] border-accent ring-2 ring-accent/40 shadow-lg shadow-accent/15';
+        } else {
+          card.className = 'preset-card group text-left p-2.5 rounded-2xl border transition-all flex flex-col gap-2 cursor-pointer bg-panel hover:bg-panelHover border-border';
+        }
+      });
+    }
+
+    function buildControlsPanel() {
+      const preset = PRESETS.find(p => p.id === appState.activePresetId);
+      const config = appState.presetConfigs[preset.id];
+
+      document.getElementById('active-preset-title').textContent = preset.title;
+      document.getElementById('active-preset-desc').textContent = preset.fullDesc;
+
+      const container = document.getElementById('controls-container');
+      container.innerHTML = '';
+
+      preset.controls.forEach(ctrl => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col gap-1.5 bg-[#11141c] p-3 rounded-xl border border-white/5';
+
+        if (ctrl.type === 'range') {
+          const val = config[ctrl.key];
+          wrapper.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-medium text-slate-300">${ctrl.label}</label>
+              <span id="val-${ctrl.key}" class="font-mono font-semibold text-accentHover bg-accent/10 px-2 py-0.5 rounded-md">${val}</span>
+            </div>
+            <input type="range" min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${val}" data-key="${ctrl.key}" />
+          `;
+          const input = wrapper.querySelector('input');
+          input.addEventListener('input', (e) => {
+            const num = parseFloat(e.target.value);
+            config[ctrl.key] = num;
+            document.getElementById(`val-${ctrl.key}`).textContent = num;
+            appState.mainRunner.updateParams(config);
+            syncThumbConfig(preset.id, config);
+          });
+        } else if (ctrl.type === 'color') {
+          const val = config[ctrl.key];
+          wrapper.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <label class="font-medium text-slate-300">${ctrl.label}</label>
+              <span id="val-${ctrl.key}" class="font-mono text-[11px] text-slate-400 uppercase">${val}</span>
+            </div>
+            <input type="color" value="${val}" data-key="${ctrl.key}" />
+          `;
+          const input = wrapper.querySelector('input');
+          input.addEventListener('input', (e) => {
+            config[ctrl.key] = e.target.value;
+            document.getElementById(`val-${ctrl.key}`).textContent = e.target.value;
+            appState.mainRunner.updateParams(config);
+            syncThumbConfig(preset.id, config);
+          });
+        } else if (ctrl.type === 'select') {
+          const val = config[ctrl.key];
+          const optionsHtml = ctrl.options.map(opt => `<option value="${opt.value}" ${opt.value === val ? 'selected' : ''}>${opt.label}</option>`).join('');
+          wrapper.innerHTML = `
+            <label class="text-xs font-medium text-slate-300">${ctrl.label}</label>
+            <select data-key="${ctrl.key}" class="w-full px-3 py-2 rounded-lg bg-[#191d28] border border-border text-xs text-white focus:outline-none focus:border-accent cursor-pointer">
+              ${optionsHtml}
+            </select>
+          `;
+          const select = wrapper.querySelector('select');
+          select.addEventListener('change', (e) => {
+            config[ctrl.key] = e.target.value;
+            appState.mainRunner.updateParams(config);
+            syncThumbConfig(preset.id, config);
+          });
+        } else if (ctrl.type === 'toggle') {
+          const checked = Boolean(config[ctrl.key]);
+          wrapper.className = 'flex items-center justify-between bg-[#11141c] p-3 rounded-xl border border-white/5';
+          wrapper.innerHTML = `
+            <span class="text-xs font-medium text-slate-300">${ctrl.label}</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" ${checked ? 'checked' : ''} class="sr-only peer" />
+              <div class="w-10 h-5 bg-[#262b38] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-accent"></div>
+            </label>
+          `;
+          const checkbox = wrapper.querySelector('input');
+          checkbox.addEventListener('change', (e) => {
+            config[ctrl.key] = e.target.checked;
+            appState.mainRunner.updateParams(config);
+            syncThumbConfig(preset.id, config);
+          });
+        }
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    function syncThumbConfig(presetId, config) {
+      const thumb = appState.thumbRunners.find(t => t.id === presetId);
+      if (thumb) {
+        thumb.runner.updateParams(config);
+      }
+    }
+
+    function selectPreset(presetId) {
+      appState.activePresetId = presetId;
+      const mainCanvas = document.getElementById('main-canvas');
+      appState.mainRunner = new SimulationRunner(presetId, appState.presetConfigs[presetId], mainCanvas.width, mainCanvas.height, false);
+      updateActiveCardHighlight();
+      buildControlsPanel();
+    }
+
+    function randomizeCurrentPreset() {
+      const preset = PRESETS.find(p => p.id === appState.activePresetId);
+      const config = appState.presetConfigs[preset.id];
+      const randomHex = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+
+      preset.controls.forEach(ctrl => {
+        if (ctrl.type === 'range') {
+          const steps = Math.round((ctrl.max - ctrl.min) / ctrl.step);
+          const randStep = Math.floor(Math.random() * (steps + 1));
+          const val = Number((ctrl.min + randStep * ctrl.step).toFixed(3));
+          config[ctrl.key] = val;
+        } else if (ctrl.type === 'color') {
+          config[ctrl.key] = randomHex();
+        } else if (ctrl.type === 'select') {
+          const randOpt = ctrl.options[Math.floor(Math.random() * ctrl.options.length)];
+          config[ctrl.key] = randOpt.value;
+        } else if (ctrl.type === 'toggle') {
+          config[ctrl.key] = Math.random() > 0.35;
+        }
+      });
+
+      buildControlsPanel();
+      appState.mainRunner = new SimulationRunner(preset.id, config, 720, 1280, false);
+      syncThumbConfig(preset.id, config);
+      showToast('Сгенерированы случайные параметры!', 'info');
+    }
+
+    function resetDefaultPreset() {
+      const preset = PRESETS.find(p => p.id === appState.activePresetId);
+      appState.presetConfigs[preset.id] = { ...preset.defaults };
+      buildControlsPanel();
+      appState.mainRunner = new SimulationRunner(preset.id, appState.presetConfigs[preset.id], 720, 1280, false);
+      syncThumbConfig(preset.id, appState.presetConfigs[preset.id]);
+      showToast('Настройки сброшены по умолчанию', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 6. VIDEO RECORDING (MediaRecorder API with Canvas + Web Audio)
+     * ============================================================================
+     */
+    function toggleRecording() {
+      if (appState.isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
+      }
+    }
+
+    function startRecording() {
+      const canvas = document.getElementById('main-canvas');
+      if (!canvas || !canvas.captureStream) {
+        showToast('Ваш браузер не поддерживает захват видео с холста', 'error');
+        return;
+      }
+
+      try {
+        const videoStream = canvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+
+        if (sound.enabled) {
+          const audioStream = sound.getAudioStream();
+          if (audioStream) {
+            tracks.push(...audioStream.getAudioTracks());
+          }
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const mimeTypes = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm',
+          'video/mp4'
+        ];
+        const supportedMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+        appState.recordedChunks = [];
+        appState.mediaRecorder = supportedMime
+          ? new MediaRecorder(combinedStream, { mimeType: supportedMime, videoBitsPerSecond: 8000000 })
+          : new MediaRecorder(combinedStream);
+
+        appState.mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            appState.recordedChunks.push(e.data);
+          }
+        };
+
+        appState.mediaRecorder.onstop = () => {
+          const blobType = supportedMime || 'video/webm';
+          const ext = blobType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(appState.recordedChunks, { type: blobType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `zalipalka_${appState.activePresetId}_${Date.now()}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            a.remove();
+            URL.revokeObjectURL(url);
+          }, 500);
+          showToast(`Видео успешно сохранено (.${ext})!`, 'success');
+        };
+
+        appState.mediaRecorder.start(200);
+        appState.isRecording = true;
+        appState.recStartTime = Date.now();
+
+        // Update UI
+        const btnRec = document.getElementById('btn-record');
+        btnRec.classList.remove('bg-accent', 'hover:bg-accentHover');
+        btnRec.classList.add('bg-rose-600', 'hover:bg-rose-500');
+        document.getElementById('rec-indicator').classList.add('rec-dot');
+        document.getElementById('btn-record-text').textContent = 'Остановить и скачать';
+        document.getElementById('btn-record-bottom-text').textContent = '⏹ Остановить запись';
+        document.getElementById('recording-badge').classList.remove('hidden');
+
+        const autoSec = parseInt(document.getElementById('select-duration').value, 10);
+
+        appState.recTimerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - appState.recStartTime) / 1000);
+          const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+          const secs = String(elapsed % 60).padStart(2, '0');
+          document.getElementById('recording-timer').textContent = autoSec > 0
+            ? `REC ${mins}:${secs} / 00:${String(autoSec).padStart(2, '0')}`
+            : `REC ${mins}:${secs}`;
+
+          if (autoSec > 0 && elapsed >= autoSec) {
+            stopRecording();
+          }
+        }, 250);
+
+        showToast(autoSec > 0 ? `Запись запущена на ${autoSec} сек...` : 'Запись видео началась!', 'info');
+      } catch (err) {
+        console.error(err);
+        showToast('Ошибка при запуске записи видео', 'error');
+      }
+    }
+
+    function stopRecording() {
+      if (!appState.isRecording) return;
+      appState.isRecording = false;
+      clearInterval(appState.recTimerInterval);
+      if (appState.mediaRecorder && appState.mediaRecorder.state !== 'inactive') {
+        appState.mediaRecorder.stop();
+      }
+
+      const btnRec = document.getElementById('btn-record');
+      btnRec.classList.add('bg-accent', 'hover:bg-accentHover');
+      btnRec.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+      document.getElementById('rec-indicator').classList.remove('rec-dot');
+      document.getElementById('btn-record-text').textContent = 'Записать видео';
+      document.getElementById('btn-record-bottom-text').textContent = 'Сохранить видео (MP4 / WebM)';
+      document.getElementById('recording-badge').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 7. MAIN ANIMATION LOOP & EVENT LISTENERS
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const mainCanvas = document.getElementById('main-canvas');
+      const mainCtx = mainCanvas.getContext('2d');
+
+      buildPresetCards();
+      selectPreset(PRESETS[0].id);
+
+      // Action buttons
+      document.getElementById('btn-random').addEventListener('click', randomizeCurrentPreset);
+      document.getElementById('btn-default').addEventListener('click', resetDefaultPreset);
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        appState.mainRunner.reset();
+        showToast('Симуляция перезапущена', 'info');
+      });
+
+      // Sound toggle
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        if (sound.enabled) sound.init();
+        document.getElementById('icon-sound-on').classList.toggle('hidden', !sound.enabled);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', sound.enabled);
+        document.getElementById('label-sound').textContent = sound.enabled ? 'Звук: Вкл' : 'Звук: Выкл';
+      });
+
+      // Safe-zone toggle
+      document.getElementById('toggle-safezone').addEventListener('change', (e) => {
+        document.getElementById('safezone-overlay').classList.toggle('hidden', !e.target.checked);
+      });
+
+      // Recording buttons
+      document.getElementById('btn-record').addEventListener('click', toggleRecording);
+      document.getElementById('btn-record-bottom').addEventListener('click', toggleRecording);
+
+      // 60 FPS Main & Thumbnail Animation Loop
+      let lastTime = performance.now();
+      let frameCounter = 0;
+
+      function animate(now) {
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        frameCounter++;
+
+        if (appState.mainRunner) {
+          appState.mainRunner.step(dt);
+          appState.mainRunner.render(mainCtx);
+        }
+
+        // Update mini thumbnails at 30fps for ultra-smooth UI performance
+        if (frameCounter % 2 === 0) {
+          for (const t of appState.thumbRunners) {
+            t.runner.step(dt * 2);
+            t.runner.render(t.ctx);
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
+```
+```
